@@ -1,0 +1,2437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Atelier Lumière — Fine Art Photography Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    :root {
+      --bg-primary: #faf8f5;
+      --bg-secondary: #f2ede6;
+      --bg-dark: #161514;
+      --text-primary: #1a1918;
+      --text-muted: #6b6661;
+      --accent: #9e744f;
+      --accent-hover: #835d3c;
+      --border: #e3ddd5;
+      --white: #ffffff;
+      --success: #2f6f4e;
+      --error: #b54545;
+      --serif: 'Cormorant Garamond', Georgia, serif;
+      --sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--sans);
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, h4 {
+      font-family: var(--serif);
+      font-weight: 500;
+      line-height: 1.15;
+    }
+
+    .container {
+      width: 90%;
+      max-width: 1240px;
+      margin: 0 auto;
+    }
+
+    .section-padding {
+      padding: 6rem 0;
+    }
+
+    .section-header {
+      text-align: center;
+      max-width: 640px;
+      margin: 0 auto 3.5rem;
+    }
+
+    .section-eyebrow {
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      font-size: 0.75rem;
+      color: var(--accent);
+      font-weight: 600;
+      display: block;
+      margin-bottom: 0.75rem;
+    }
+
+    .section-title {
+      font-size: clamp(2.2rem, 4vw, 3.2rem);
+      margin-bottom: 1rem;
+    }
+
+    .section-subtitle {
+      color: var(--text-muted);
+      font-size: 1rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.9rem 2rem;
+      font-family: var(--sans);
+      font-size: 0.85rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      text-decoration: none;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .btn-sm {
+      padding: 0.45rem 0.9rem;
+      font-size: 0.74rem;
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background-color: var(--text-primary);
+      color: var(--white);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--accent);
+    }
+
+    .btn-outline {
+      background-color: transparent;
+      border-color: var(--text-primary);
+      color: var(--text-primary);
+    }
+
+    .btn-outline:hover:not(:disabled) {
+      background-color: var(--text-primary);
+      color: var(--white);
+    }
+
+    /* Header */
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 1000;
+      padding: 1.25rem 0;
+      background: rgba(250, 248, 245, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(227, 221, 213, 0.6);
+      transition: var(--transition);
+    }
+
+    .nav-wrapper {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      font-family: var(--serif);
+      font-size: 1.65rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--text-primary);
+      text-decoration: none;
+    }
+
+    .logo span {
+      font-style: italic;
+      font-weight: 400;
+      color: var(--accent);
+    }
+
+    nav ul {
+      display: flex;
+      list-style: none;
+      gap: 2.2rem;
+      align-items: center;
+    }
+
+    nav a {
+      text-decoration: none;
+      color: var(--text-primary);
+      font-size: 0.85rem;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      transition: var(--transition);
+    }
+
+    nav a:hover {
+      color: var(--accent);
+    }
+
+    .nav-cta {
+      padding: 0.65rem 1.4rem;
+      background: var(--text-primary);
+      color: var(--white) !important;
+    }
+
+    .nav-cta:hover {
+      background: var(--accent);
+    }
+
+    .mobile-toggle {
+      display: none;
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: var(--text-primary);
+    }
+
+    /* Hero */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      padding-top: 5rem;
+      position: relative;
+      background: linear-gradient(135deg, #faf8f5 0%, #ede6dc 100%);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 4rem;
+      align-items: center;
+    }
+
+    .hero-content h1 {
+      font-size: clamp(3rem, 5.5vw, 4.8rem);
+      margin-bottom: 1.5rem;
+      color: var(--text-primary);
+    }
+
+    .hero-content h1 em {
+      color: var(--accent);
+      font-style: italic;
+    }
+
+    .hero-content p {
+      font-size: 1.1rem;
+      color: var(--text-muted);
+      max-width: 500px;
+      margin-bottom: 2.5rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .hero-visual {
+      position: relative;
+    }
+
+    .hero-img-frame {
+      position: relative;
+      aspect-ratio: 4 / 5;
+      overflow: hidden;
+      background: #dfd8ce;
+      box-shadow: 0 25px 60px rgba(22, 21, 20, 0.12);
+    }
+
+    .hero-img-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.8s ease;
+    }
+
+    .hero-img-frame:hover img {
+      transform: scale(1.03);
+    }
+
+    .hero-badge {
+      position: absolute;
+      bottom: -20px;
+      left: -25px;
+      background: var(--white);
+      padding: 1.25rem 1.75rem;
+      border: 1px solid var(--border);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.06);
+    }
+
+    .hero-badge strong {
+      display: block;
+      font-family: var(--serif);
+      font-size: 1.8rem;
+      line-height: 1;
+      color: var(--accent);
+    }
+
+    .hero-badge span {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+    }
+
+    /* Portfolio */
+    .filter-bar {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      margin-bottom: 2.5rem;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      padding: 0.55rem 1.3rem;
+      font-family: var(--sans);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      color: var(--text-muted);
+      transition: var(--transition);
+    }
+
+    .filter-btn.active,
+    .filter-btn:hover {
+      background: var(--text-primary);
+      color: var(--white);
+      border-color: var(--text-primary);
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+    }
+
+    .gallery-item {
+      position: relative;
+      aspect-ratio: 4 / 5;
+      overflow: hidden;
+      cursor: pointer;
+      background: var(--bg-secondary);
+    }
+
+    .gallery-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.6s ease;
+    }
+
+    .gallery-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(22, 21, 20, 0.75) 0%, transparent 55%);
+      opacity: 0;
+      transition: var(--transition);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 1.5rem;
+      color: var(--white);
+    }
+
+    .gallery-item:hover img {
+      transform: scale(1.06);
+    }
+
+    .gallery-item:hover .gallery-overlay {
+      opacity: 1;
+    }
+
+    .gallery-overlay span {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      color: #e2cbb5;
+    }
+
+    .gallery-overlay h4 {
+      font-size: 1.4rem;
+      margin-top: 0.2rem;
+    }
+
+    /* Packages */
+    .packages-section {
+      background-color: var(--bg-secondary);
+    }
+
+    .packages-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2rem;
+    }
+
+    .package-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      padding: 2.5rem 2rem;
+      display: flex;
+      flex-direction: column;
+      transition: var(--transition);
+      position: relative;
+    }
+
+    .package-card.featured {
+      border-color: var(--accent);
+      box-shadow: 0 20px 45px rgba(22, 21, 20, 0.07);
+    }
+
+    .package-tag {
+      position: absolute;
+      top: 0;
+      right: 2rem;
+      background: var(--accent);
+      color: var(--white);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      padding: 0.35rem 0.8rem;
+    }
+
+    .package-card h3 {
+      font-size: 1.75rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .package-price {
+      font-family: var(--serif);
+      font-size: 2.4rem;
+      color: var(--accent);
+      margin: 1rem 0;
+    }
+
+    .package-price span {
+      font-family: var(--sans);
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .package-features {
+      list-style: none;
+      margin: 1.5rem 0 2rem;
+      flex-grow: 1;
+    }
+
+    .package-features li {
+      padding: 0.55rem 0;
+      border-bottom: 1px solid #f2eee9;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .package-features li::before {
+      content: "✓";
+      color: var(--accent);
+      font-weight: bold;
+    }
+
+    /* Booking */
+    .booking-wrapper {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 2.5rem;
+      background: var(--white);
+      border: 1px solid var(--border);
+      padding: 2.5rem;
+      box-shadow: 0 20px 50px rgba(22, 21, 20, 0.05);
+    }
+
+    .booking-step {
+      margin-bottom: 2rem;
+    }
+
+    .step-label {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      color: var(--text-primary);
+    }
+
+    .step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--text-primary);
+      color: var(--white);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+    }
+
+    .session-options {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
+    }
+
+    .session-option {
+      border: 1px solid var(--border);
+      padding: 0.9rem;
+      cursor: pointer;
+      transition: var(--transition);
+      background: var(--bg-primary);
+      text-align: left;
+    }
+
+    .session-option.selected {
+      border-color: var(--accent);
+      background: #f9f3ec;
+      box-shadow: inset 0 0 0 1px var(--accent);
+    }
+
+    .session-option strong {
+      display: block;
+      font-size: 0.9rem;
+      margin-bottom: 0.2rem;
+    }
+
+    .session-option span {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .calendar-box {
+      border: 1px solid var(--border);
+      padding: 1.25rem;
+      background: var(--bg-primary);
+    }
+
+    .calendar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    .calendar-header h4 {
+      font-size: 1.25rem;
+    }
+
+    .cal-nav-btn {
+      background: var(--white);
+      border: 1px solid var(--border);
+      width: 32px;
+      height: 32px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: var(--transition);
+    }
+
+    .cal-nav-btn:hover {
+      background: var(--text-primary);
+      color: var(--white);
+    }
+
+    .calendar-weekdays,
+    .calendar-days {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 0.35rem;
+      text-align: center;
+    }
+
+    .calendar-weekdays div {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      padding-bottom: 0.5rem;
+      font-weight: 600;
+    }
+
+    .cal-day {
+      aspect-ratio: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.88rem;
+      cursor: pointer;
+      background: var(--white);
+      border: 1px solid transparent;
+      transition: var(--transition);
+    }
+
+    .cal-day:hover:not(.disabled):not(.empty) {
+      border-color: var(--accent);
+    }
+
+    .cal-day.selected {
+      background: var(--text-primary);
+      color: var(--white);
+      font-weight: 600;
+    }
+
+    .cal-day.today {
+      border-color: var(--accent);
+    }
+
+    .cal-day.disabled {
+      color: #c5bfb8;
+      background: transparent;
+      cursor: not-allowed;
+      text-decoration: line-through;
+    }
+
+    .cal-day.empty {
+      background: transparent;
+      cursor: default;
+    }
+
+    .slots-status {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 0.6rem;
+      min-height: 1.2em;
+    }
+
+    .time-slots-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.65rem;
+    }
+
+    .time-slot {
+      padding: 0.7rem 0.5rem;
+      border: 1px solid var(--border);
+      background: var(--white);
+      font-size: 0.82rem;
+      cursor: pointer;
+      text-align: center;
+      transition: var(--transition);
+    }
+
+    .time-slot:hover:not(.booked) {
+      border-color: var(--accent);
+    }
+
+    .time-slot.selected {
+      background: var(--accent);
+      color: var(--white);
+      border-color: var(--accent);
+    }
+
+    .time-slot.booked {
+      background: #f0ece6;
+      color: #b0a9a0;
+      cursor: not-allowed;
+      text-decoration: line-through;
+    }
+
+    .booking-sidebar {
+      background: var(--bg-primary);
+      padding: 2rem;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .summary-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      padding: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .summary-card h4 {
+      font-size: 1.3rem;
+      margin-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.5rem;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      margin-bottom: 0.45rem;
+    }
+
+    .summary-row span:first-child {
+      color: var(--text-muted);
+    }
+
+    .summary-total {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 0.85rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--border);
+      font-weight: 600;
+      font-size: 1rem;
+    }
+
+    .form-group {
+      margin-bottom: 1rem;
+      text-align: left;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 0.35rem;
+      color: var(--text-muted);
+    }
+
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+      width: 100%;
+      padding: 0.75rem 0.9rem;
+      border: 1px solid var(--border);
+      background: var(--white);
+      font-family: var(--sans);
+      font-size: 0.9rem;
+      outline: none;
+      transition: var(--transition);
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus,
+    .form-group select:focus {
+      border-color: var(--accent);
+    }
+
+    /* Saved Appointments */
+    .my-bookings-section {
+      margin-top: 3rem;
+      padding-top: 2.5rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .bookings-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 1.25rem;
+      margin-top: 1.25rem;
+    }
+
+    .booking-ticket {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      padding: 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+
+    .booking-ticket h5 {
+      font-family: var(--serif);
+      font-size: 1.2rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .booking-ticket p {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .cancel-booking-btn {
+      background: none;
+      border: 1px solid #e0c8c8;
+      color: var(--error);
+      font-size: 0.72rem;
+      padding: 0.3rem 0.6rem;
+      cursor: pointer;
+      text-transform: uppercase;
+    }
+
+    .cancel-booking-btn:hover {
+      background: var(--error);
+      color: var(--white);
+    }
+
+    /* Footer */
+    footer {
+      background: var(--bg-dark);
+      color: #d4cec6;
+      padding: 4.5rem 0 2rem;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr;
+      gap: 3rem;
+      margin-bottom: 3rem;
+    }
+
+    .footer-brand .logo {
+      color: var(--white);
+      display: inline-block;
+      margin-bottom: 1rem;
+    }
+
+    .footer-brand p {
+      font-size: 0.9rem;
+      max-width: 320px;
+      color: #9f988f;
+    }
+
+    footer h4 {
+      color: var(--white);
+      font-size: 1.25rem;
+      margin-bottom: 1rem;
+    }
+
+    footer ul {
+      list-style: none;
+    }
+
+    footer li {
+      margin-bottom: 0.5rem;
+      font-size: 0.88rem;
+      color: #9f988f;
+    }
+
+    .footer-bottom {
+      border-top: 1px solid #2b2927;
+      padding-top: 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      font-size: 0.8rem;
+      color: #7c766e;
+    }
+
+    .footer-admin-link {
+      background: none;
+      border: none;
+      color: #9f988f;
+      font-family: var(--sans);
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      transition: var(--transition);
+    }
+
+    .footer-admin-link:hover {
+      color: var(--white);
+    }
+
+    /* Modals & Lightbox */
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(18, 17, 16, 0.88);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+      padding: 1.5rem;
+    }
+
+    .modal.active {
+      display: flex;
+    }
+
+    .modal-content {
+      background: var(--white);
+      max-width: 480px;
+      width: 100%;
+      padding: 2.5rem;
+      text-align: center;
+      position: relative;
+      animation: fadeUp 0.3s ease;
+    }
+
+    .lightbox-content {
+      max-width: 850px;
+      width: 100%;
+      position: relative;
+      text-align: center;
+    }
+
+    .lightbox-content img {
+      max-height: 80vh;
+      max-width: 100%;
+      object-fit: contain;
+    }
+
+    .lightbox-caption {
+      color: var(--white);
+      margin-top: 1rem;
+      font-family: var(--serif);
+      font-size: 1.4rem;
+    }
+
+    .close-modal {
+      position: absolute;
+      top: 1rem;
+      right: 1.25rem;
+      background: none;
+      border: none;
+      font-size: 1.8rem;
+      cursor: pointer;
+      color: inherit;
+    }
+
+    .lightbox-close {
+      color: var(--white);
+      top: -2.5rem;
+      right: 0;
+    }
+
+    /* Admin Portal Modal & Dashboard */
+    .admin-modal-content {
+      background: var(--bg-primary);
+      width: 100%;
+      max-width: 1120px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 2.25rem;
+      position: relative;
+      border: 1px solid var(--border);
+      animation: fadeUp 0.3s ease;
+      text-align: left;
+    }
+
+    .admin-auth-box {
+      max-width: 430px;
+      margin: 1rem auto;
+      background: var(--white);
+      border: 1px solid var(--border);
+      padding: 2rem;
+    }
+
+    .admin-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 1.5rem;
+    }
+
+    .admin-tab-btn {
+      flex: 1;
+      background: none;
+      border: none;
+      padding: 0.75rem 0.5rem;
+      font-family: var(--sans);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      color: var(--text-muted);
+      border-bottom: 2px solid transparent;
+    }
+
+    .admin-tab-btn.active {
+      color: var(--text-primary);
+      font-weight: 600;
+      border-bottom-color: var(--accent);
+    }
+
+    .slot-notice {
+      font-size: 0.82rem;
+      padding: 0.75rem 0.9rem;
+      background: #f9f3ec;
+      border: 1px solid #e7d7c5;
+      color: #6b4e33;
+      margin-bottom: 1.25rem;
+    }
+
+    .slot-notice.locked {
+      background: #f2eee9;
+      border-color: var(--border);
+      color: var(--text-muted);
+    }
+
+    .admin-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      padding-bottom: 1.25rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 1.5rem;
+      padding-right: 2.5rem;
+    }
+
+    .admin-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .admin-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .stat-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      padding: 1.15rem;
+    }
+
+    .stat-card span {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      display: block;
+      margin-bottom: 0.35rem;
+    }
+
+    .stat-card strong {
+      font-family: var(--serif);
+      font-size: 1.9rem;
+      color: var(--text-primary);
+    }
+
+    .admin-toolbar {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.25rem;
+    }
+
+    .admin-toolbar input {
+      flex: 1;
+      min-width: 220px;
+      padding: 0.65rem 0.9rem;
+      border: 1px solid var(--border);
+      background: var(--white);
+      font-family: var(--sans);
+      font-size: 0.88rem;
+    }
+
+    .admin-toolbar select {
+      padding: 0.65rem 0.9rem;
+      border: 1px solid var(--border);
+      background: var(--white);
+      font-family: var(--sans);
+      font-size: 0.88rem;
+    }
+
+    .admin-table-wrap {
+      background: var(--white);
+      border: 1px solid var(--border);
+      overflow-x: auto;
+    }
+
+    table.admin-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      min-width: 820px;
+    }
+
+    .admin-table th {
+      text-align: left;
+      padding: 0.85rem 1rem;
+      background: var(--bg-secondary);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .admin-table td {
+      padding: 0.9rem 1rem;
+      border-bottom: 1px solid #f2eee9;
+      vertical-align: top;
+    }
+
+    .status-pill {
+      display: inline-block;
+      padding: 0.2rem 0.55rem;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 600;
+    }
+
+    .status-confirmed { background: #e8f3ec; color: #245c3f; }
+    .status-completed { background: #eae8f5; color: #443c7a; }
+    .status-cancelled { background: #faeaea; color: #9c3838; }
+
+    .table-actions {
+      display: flex;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+
+    .table-actions select {
+      padding: 0.3rem 0.4rem;
+      font-size: 0.76rem;
+      border: 1px solid var(--border);
+      background: var(--white);
+    }
+
+    .table-del-btn {
+      background: none;
+      border: 1px solid #e5c9c9;
+      color: var(--error);
+      padding: 0.3rem 0.55rem;
+      font-size: 0.72rem;
+      cursor: pointer;
+    }
+
+    .table-del-btn:hover {
+      background: var(--error);
+      color: var(--white);
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--text-primary);
+      color: var(--white);
+      padding: 1rem 1.5rem;
+      font-size: 0.88rem;
+      z-index: 3000;
+      transform: translateY(100px);
+      opacity: 0;
+      transition: var(--transition);
+      max-width: 360px;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    @media (max-width: 992px) {
+      .hero-grid,
+      .booking-wrapper,
+      .footer-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .packages-grid,
+      .gallery-grid,
+      .admin-stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .hero-badge {
+        left: 15px;
+        bottom: 15px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .mobile-toggle {
+        display: block;
+      }
+
+      nav {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        width: 100%;
+        background: var(--bg-primary);
+        border-bottom: 1px solid var(--border);
+        display: none;
+        padding: 1.5rem 0;
+      }
+
+      nav.open {
+        display: block;
+      }
+
+      nav ul {
+        flex-direction: column;
+        gap: 1.2rem;
+      }
+
+      .packages-grid,
+      .gallery-grid,
+      .session-options,
+      .admin-stats-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .time-slots-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .booking-wrapper,
+      .admin-modal-content {
+        padding: 1.25rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation (No Admin Link Here) -->
+  <header>
+    <div class="container nav-wrapper">
+      <a href="#" class="logo">Atelier <span>Lumière</span></a>
+      <button class="mobile-toggle" id="mobileToggle" aria-label="Toggle Menu">☰</button>
+      <nav id="mainNav">
+        <ul>
+          <li><a href="#portfolio">Portfolio</a></li>
+          <li><a href="#packages">Packages</a></li>
+          <li><a href="#booking">Book Session</a></li>
+          <li><a href="#contact">Studio</a></li>
+          <li><a href="#booking" class="nav-cta">Reserve Date</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div class="hero-content">
+        <span class="section-eyebrow">Natural Light & Editorial Studio</span>
+        <h1>Timeless frames, <em>quietly</em> captured.</h1>
+        <p>
+          An intimate daylight photography studio dedicated to fine-art portraiture, brand campaigns, and honest human connection.
+        </p>
+        <div class="hero-actions">
+          <a href="#booking" class="btn btn-primary">Book a Session</a>
+          <a href="#portfolio" class="btn btn-outline">View Portfolio</a>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <div class="hero-img-frame">
+          <img
+            src="https://images.unsplash.com/photo-1554048612-b6a482bc67e5?auto=format&fit=crop&w=1000&q=80"
+            alt="Photographer in natural light studio"
+          />
+        </div>
+        <div class="hero-badge">
+          <strong>1,200+</strong>
+          <span>Stories Documented</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Portfolio Section -->
+  <section id="portfolio" class="section-padding">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-eyebrow">Selected Works</span>
+        <h2 class="section-title">The Portfolio</h2>
+        <p class="section-subtitle">Click any photograph to view in full detail, or filter by discipline.</p>
+      </div>
+
+      <div class="filter-bar">
+        <button class="filter-btn active" data-filter="all">All</button>
+        <button class="filter-btn" data-filter="portrait">Portraits</button>
+        <button class="filter-btn" data-filter="editorial">Editorial</button>
+        <button class="filter-btn" data-filter="wedding">Couples & Weddings</button>
+        <button class="filter-btn" data-filter="brand">Brand & Product</button>
+      </div>
+
+      <div class="gallery-grid" id="galleryGrid">
+        <div class="gallery-item" data-category="portrait" data-title="Golden Hour Study" data-src="https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?auto=format&fit=crop&w=900&q=80">
+          <img src="https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?auto=format&fit=crop&w=700&q=80" alt="Portrait photography">
+          <div class="gallery-overlay">
+            <span>Portrait</span>
+            <h4>Golden Hour Study</h4>
+          </div>
+        </div>
+
+        <div class="gallery-item" data-category="editorial" data-title="Autumn Silhouette" data-src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=900&q=80">
+          <img src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=700&q=80" alt="Editorial fashion">
+          <div class="gallery-overlay">
+            <span>Editorial</span>
+            <h4>Autumn Silhouette</h4>
+          </div>
+        </div>
+
+        <div class="gallery-item" data-category="wedding" data-title="Vows in Twilight" data-src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=80">
+          <img src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=700&q=80" alt="Wedding couple">
+          <div class="gallery-overlay">
+            <span>Couples & Weddings</span>
+            <h4>Vows in Twilight</h4>
+          </div>
+        </div>
+
+        <div class="gallery-item" data-category="brand" data-title="Botanical Essence" data-src="https://images.unsplash.com/photo-1526947425960-945c6e72858f?auto=format&fit=crop&w=900&q=80">
+          <img src="https://images.unsplash.com/photo-1526947425960-945c6e72858f?auto=format&fit=crop&w=700&q=80" alt="Brand product shoot">
+          <div class="gallery-overlay">
+            <span>Brand & Product</span>
+            <h4>Botanical Essence</h4>
+          </div>
+        </div>
+
+        <div class="gallery-item" data-category="portrait" data-title="Monochrome Muse" data-src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=900&q=80">
+          <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=700&q=80" alt="Studio portrait">
+          <div class="gallery-overlay">
+            <span>Portrait</span>
+            <h4>Monochrome Muse</h4>
+          </div>
+        </div>
+
+        <div class="gallery-item" data-category="editorial" data-title="Linen & Light" data-src="https://images.unsplash.com/photo-1469334031218-e382a71b716b?auto=format&fit=crop&w=900&q=80">
+          <img src="https://images.unsplash.com/photo-1469334031218-e382a71b716b?auto=format&fit=crop&w=700&q=80" alt="Editorial lookbook">
+          <div class="gallery-overlay">
+            <span>Editorial</span>
+            <h4>Linen & Light</h4>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Packages Section -->
+  <section id="packages" class="section-padding packages-section">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-eyebrow">Investment</span>
+        <h2 class="section-title">Studio Packages</h2>
+        <p class="section-subtitle">Transparent pricing in Indian Rupees tailored for individuals, creatives, and modern brands.</p>
+      </div>
+
+      <div class="packages-grid">
+        <div class="package-card">
+          <h3>Portrait Mini</h3>
+          <p class="section-subtitle">Ideal for personal branding, headshots, or solo milestones.</p>
+          <div class="package-price">₹8,500 <span>/ 60 mins</span></div>
+          <ul class="package-features">
+            <li>1-hour studio session</li>
+            <li>2 wardrobe changes</li>
+            <li>15 high-resolution retouched images</li>
+            <li>Online private gallery delivery</li>
+          </ul>
+          <button class="btn btn-outline select-pkg-btn" data-pkg="portrait">Select Package</button>
+        </div>
+
+        <div class="package-card featured">
+          <span class="package-tag">Most Popular</span>
+          <h3>Signature Editorial</h3>
+          <p class="section-subtitle">Our hallmark creative session with full art direction & styling.</p>
+          <div class="package-price">₹18,500 <span>/ 2 hours</span></div>
+          <ul class="package-features">
+            <li>2-hour daylight + strobe studio access</li>
+            <li>Up to 4 wardrobe & backdrop setups</li>
+            <li>35 editorial-grade retouched images</li>
+            <li>35mm film roll add-on included</li>
+            <li>Priority 5-day turnaround</li>
+          </ul>
+          <button class="btn btn-primary select-pkg-btn" data-pkg="editorial">Select Package</button>
+        </div>
+
+        <div class="package-card">
+          <h3>Brand & Lookbook</h3>
+          <p class="section-subtitle">Designed for commercial campaigns, products, and lookbooks.</p>
+          <div class="package-price">₹35,000 <span>/ half-day</span></div>
+          <ul class="package-features">
+            <li>4-hour exclusive studio reservation</li>
+            <li>Creative direction & moodboard prep</li>
+            <li>60+ commercial-licensed images</li>
+            <li>Tethered live client viewing</li>
+          </ul>
+          <button class="btn btn-outline select-pkg-btn" data-pkg="brand">Select Package</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Appointment Booking Section -->
+  <section id="booking" class="section-padding">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-eyebrow">Reservations</span>
+        <h2 class="section-title">Book Your Session</h2>
+        <p class="section-subtitle">Select your preferred package, date, and studio time slot. All bookings sync directly with our studio calendar.</p>
+      </div>
+
+      <div class="booking-wrapper">
+        <div class="booking-controls">
+          <div class="booking-step">
+            <div class="step-label"><span class="step-num">1</span> Choose Session Type</div>
+            <div class="session-options" id="sessionOptions">
+              <div class="session-option" data-id="portrait" data-name="Portrait Mini" data-duration="60 mins" data-price="8500">
+                <strong>Portrait Mini</strong>
+                <span>60 mins · ₹8,500</span>
+              </div>
+              <div class="session-option selected" data-id="editorial" data-name="Signature Editorial" data-duration="2 hours" data-price="18500">
+                <strong>Signature Editorial</strong>
+                <span>2 hours · ₹18,500</span>
+              </div>
+              <div class="session-option" data-id="brand" data-name="Brand & Lookbook" data-duration="4 hours" data-price="35000">
+                <strong>Brand & Lookbook</strong>
+                <span>4 hours · ₹35,000</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="booking-step">
+            <div class="step-label"><span class="step-num">2</span> Select Date</div>
+            <div class="calendar-box">
+              <div class="calendar-header">
+                <button type="button" class="cal-nav-btn" id="prevMonth" aria-label="Previous Month">←</button>
+                <h4 id="calendarMonthYear">Month Year</h4>
+                <button type="button" class="cal-nav-btn" id="nextMonth" aria-label="Next Month">→</button>
+              </div>
+              <div class="calendar-weekdays">
+                <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+              </div>
+              <div class="calendar-days" id="calendarDays"></div>
+            </div>
+          </div>
+
+          <div class="booking-step" style="margin-bottom: 0;">
+            <div class="step-label"><span class="step-num">3</span> Available Time Slots</div>
+            <div class="slots-status" id="slotsStatus"></div>
+            <div class="time-slots-grid" id="timeSlotsGrid"></div>
+          </div>
+        </div>
+
+        <div class="booking-sidebar">
+          <div>
+            <div class="summary-card">
+              <h4>Booking Summary</h4>
+              <div class="summary-row">
+                <span>Session</span>
+                <strong id="summaryPackage">Signature Editorial</strong>
+              </div>
+              <div class="summary-row">
+                <span>Duration</span>
+                <span id="summaryDuration">2 hours</span>
+              </div>
+              <div class="summary-row">
+                <span>Date</span>
+                <strong id="summaryDate">Select a date</strong>
+              </div>
+              <div class="summary-row">
+                <span>Time</span>
+                <strong id="summaryTime">Select a time</strong>
+              </div>
+              <div class="summary-total">
+                <span>Estimated Total</span>
+                <span id="summaryPrice">₹18,500</span>
+              </div>
+            </div>
+
+            <form id="bookingForm">
+              <div class="form-group">
+                <label for="clientName">Full Name *</label>
+                <input type="text" id="clientName" placeholder="Ananya Sharma" required />
+              </div>
+              <div class="form-group">
+                <label for="clientEmail">Email Address *</label>
+                <input type="email" id="clientEmail" placeholder="ananya@example.com" required />
+              </div>
+              <div class="form-group">
+                <label for="clientPhone">Phone Number *</label>
+                <input type="tel" id="clientPhone" placeholder="+91 98765 43210" required />
+              </div>
+              <div class="form-group">
+                <label for="clientNotes">Creative Notes / Moodboard</label>
+                <textarea id="clientNotes" rows="2" placeholder="Backdrop preference, styling ideas..."></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary" id="submitBookingBtn" style="width: 100%;">
+                Confirm Appointment
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <div class="my-bookings-section" id="myBookingsContainer" style="display: none;">
+        <h3 style="font-size: 1.8rem;">Your Scheduled Appointments</h3>
+        <p style="color: var(--text-muted); font-size: 0.9rem;">Saved in Supabase and tracked here for quick cancellation.</p>
+        <div class="bookings-list" id="bookingsList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer (Only Place Containing Admin Login/Setup Link) -->
+  <footer id="contact">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a href="#" class="logo">Atelier <span>Lumière</span></a>
+          <p>
+            A sunlit architectural loft space designed for authentic storytelling, fine portraiture, and editorial campaigns.
+          </p>
+        </div>
+        <div>
+          <h4>Studio Location</h4>
+          <ul>
+            <li>412 Kala Ghoda Loft, Suite 4B</li>
+            <li>Fort, Mumbai 400001</li>
+            <li>hello@atelierlumiere.studio</li>
+            <li>+91 22 5550 1940</li>
+          </ul>
+        </div>
+        <div>
+          <h4>Studio Hours</h4>
+          <ul>
+            <li>Tuesday – Friday: 9:00 AM – 7:00 PM</li>
+            <li>Saturday: 10:00 AM – 6:00 PM</li>
+            <li>Sunday: By Private Appointment</li>
+            <li>Monday: Closed</li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; <span id="currentYear"></span> Atelier Lumière Photography Studio. All rights reserved.</span>
+        <button type="button" id="openAdminModalBtn" class="footer-admin-link">Admin Login</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Client Booking Confirmation Modal -->
+  <div class="modal" id="confirmationModal">
+    <div class="modal-content">
+      <button class="close-modal" id="closeConfirmModal">&times;</button>
+      <span class="section-eyebrow">Appointment Confirmed</span>
+      <h3 style="font-size: 2rem; margin-bottom: 1rem;">We look forward to welcoming you.</h3>
+      <p id="confirmMessage" style="color: var(--text-muted); margin-bottom: 1.5rem; font-size: 0.95rem;"></p>
+      <button class="btn btn-primary" id="doneConfirmBtn">Done</button>
+    </div>
+  </div>
+
+  <!-- Lightbox Modal -->
+  <div class="modal" id="lightboxModal">
+    <div class="lightbox-content">
+      <button class="close-modal lightbox-close" id="closeLightbox">&times;</button>
+      <img id="lightboxImg" src="" alt="Expanded view" />
+      <div class="lightbox-caption" id="lightboxCaption"></div>
+    </div>
+  </div>
+
+  <!-- Admin Portal Modal -->
+  <div class="modal" id="adminModal">
+    <div class="admin-modal-content">
+      <button class="close-modal" id="closeAdminModal">&times;</button>
+
+      <!-- Auth View (Login / One-time Single Admin Setup) -->
+      <div id="adminAuthView">
+        <div style="text-align: center; margin-bottom: 1rem;">
+          <span class="section-eyebrow">Studio Management</span>
+          <h3 style="font-size: 2.1rem;">Admin Portal</h3>
+        </div>
+
+        <div class="admin-auth-box">
+          <div class="admin-tabs" id="adminAuthTabs">
+            <button type="button" class="admin-tab-btn active" data-tab="login">Admin Login</button>
+            <button type="button" class="admin-tab-btn" data-tab="signup" id="adminSignupTabBtn">Create Admin (1 Slot)</button>
+          </div>
+
+          <div class="slot-notice" id="adminSlotNotice">Checking admin slot availability...</div>
+
+          <!-- Login Form -->
+          <form id="adminLoginForm">
+            <div class="form-group">
+              <label for="adminLoginEmail">Admin Email</label>
+              <input type="email" id="adminLoginEmail" placeholder="owner@atelierlumiere.studio" required />
+            </div>
+            <div class="form-group">
+              <label for="adminLoginPassword">Password</label>
+              <input type="password" id="adminLoginPassword" placeholder="Enter your password" required />
+            </div>
+            <button type="submit" class="btn btn-primary" id="adminLoginSubmitBtn" style="width: 100%;">
+              Sign In to Dashboard
+            </button>
+          </form>
+
+          <!-- Single-Slot Sign Up Form (Auto-removed once 1 admin is created) -->
+          <form id="adminSignupForm" style="display: none;">
+            <div class="form-group">
+              <label for="adminSignupEmail">Admin Email *</label>
+              <input type="email" id="adminSignupEmail" placeholder="owner@atelierlumiere.studio" required />
+            </div>
+            <div class="form-group">
+              <label for="adminSignupPassword">Create Password * (min 6 chars)</label>
+              <input type="password" id="adminSignupPassword" minlength="6" placeholder="Strong password" required />
+            </div>
+            <div class="form-group">
+              <label for="adminSignupConfirm">Confirm Password *</label>
+              <input type="password" id="adminSignupConfirm" minlength="6" placeholder="Re-enter password" required />
+            </div>
+            <button type="submit" class="btn btn-primary" id="adminSignupSubmitBtn" style="width: 100%;">
+              Claim Admin Account
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Authenticated Dashboard View -->
+      <div id="adminDashboardView" style="display: none;">
+        <div class="admin-header">
+          <div>
+            <span class="section-eyebrow" style="margin-bottom: 0.25rem;">Studio Dashboard</span>
+            <h3 style="font-size: 2rem;">All Appointments</h3>
+            <p id="adminUserLabel" style="font-size: 0.82rem; color: var(--text-muted);"></p>
+          </div>
+          <div class="admin-header-actions">
+            <button type="button" class="btn btn-outline btn-sm" id="adminRefreshBtn">Refresh</button>
+            <button type="button" class="btn btn-primary btn-sm" id="adminLogoutBtn">Sign Out</button>
+          </div>
+        </div>
+
+        <div class="admin-stats-grid">
+          <div class="stat-card">
+            <span>Total Bookings</span>
+            <strong id="statTotal">0</strong>
+          </div>
+          <div class="stat-card">
+            <span>Confirmed</span>
+            <strong id="statConfirmed">0</strong>
+          </div>
+          <div class="stat-card">
+            <span>Completed</span>
+            <strong id="statCompleted">0</strong>
+          </div>
+          <div class="stat-card">
+            <span>Active Revenue</span>
+            <strong id="statRevenue">₹0</strong>
+          </div>
+        </div>
+
+        <div class="admin-toolbar">
+          <input type="text" id="adminSearchInput" placeholder="Search by client name, email, phone, or ref ID..." />
+          <select id="adminStatusFilter">
+            <option value="all">All Statuses</option>
+            <option value="confirmed">Confirmed</option>
+            <option value="completed">Completed</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+        </div>
+
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Ref & Created</th>
+                <th>Session Date & Time</th>
+                <th>Client Details</th>
+                <th>Package & Amount</th>
+                <th>Notes</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="adminBookingsTableBody">
+              <tr><td colspan="7" style="text-align: center; padding: 2rem;">Loading bookings...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // --------------------------------------------------
+      // Supabase Client
+      // --------------------------------------------------
+      const SUPABASE_URL = 'https://dnpppnffwxjkqyxqasaf.supabase.co';
+      const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_HxadPsIg2y7H3KZe8kskGQ_eeSk_oZD';
+      const { createClient } = window.supabase;
+      const supabaseClient = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+      document.getElementById('currentYear').textContent = new Date().getFullYear();
+
+      // Mobile Nav
+      const mobileToggle = document.getElementById('mobileToggle');
+      const mainNav = document.getElementById('mainNav');
+      mobileToggle.addEventListener('click', () => mainNav.classList.toggle('open'));
+      document.querySelectorAll('#mainNav a').forEach(link => {
+        link.addEventListener('click', () => mainNav.classList.remove('open'));
+      });
+
+      function formatINR(amount) {
+        return '₹' + Number(amount || 0).toLocaleString('en-IN');
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      const toastEl = document.getElementById('toast');
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 3800);
+      }
+
+      // --------------------------------------------------
+      // 1. Portfolio Filter & Lightbox
+      // --------------------------------------------------
+      const filterBtns = document.querySelectorAll('.filter-btn');
+      const galleryItems = document.querySelectorAll('.gallery-item');
+
+      filterBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          filterBtns.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          const filter = btn.dataset.filter;
+          galleryItems.forEach(item => {
+            item.style.display = (filter === 'all' || item.dataset.category === filter) ? 'block' : 'none';
+          });
+        });
+      });
+
+      const lightboxModal = document.getElementById('lightboxModal');
+      const lightboxImg = document.getElementById('lightboxImg');
+      const lightboxCaption = document.getElementById('lightboxCaption');
+
+      galleryItems.forEach(item => {
+        item.addEventListener('click', () => {
+          lightboxImg.src = item.dataset.src;
+          lightboxCaption.textContent = item.dataset.title;
+          lightboxModal.classList.add('active');
+        });
+      });
+
+      document.getElementById('closeLightbox').addEventListener('click', () => {
+        lightboxModal.classList.remove('active');
+      });
+      lightboxModal.addEventListener('click', (e) => {
+        if (e.target === lightboxModal) lightboxModal.classList.remove('active');
+      });
+
+      // --------------------------------------------------
+      // 2. Public Booking System
+      // --------------------------------------------------
+      const LOCAL_HISTORY_KEY = 'atelier_lumiere_my_bookings';
+      const STANDARD_SLOTS = [
+        '09:30 AM', '11:00 AM', '12:30 PM', '02:00 PM',
+        '03:30 PM', '05:00 PM', '06:30 PM'
+      ];
+
+      let myBookings = JSON.parse(localStorage.getItem(LOCAL_HISTORY_KEY)) || [];
+
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      let viewYear = today.getFullYear();
+      let viewMonth = today.getMonth();
+
+      const defaultDate = new Date(today);
+      defaultDate.setDate(today.getDate() + 1);
+      if (defaultDate.getDay() === 1) {
+        defaultDate.setDate(defaultDate.getDate() + 1);
+      }
+
+      let state = {
+        pkgId: 'editorial',
+        pkgName: 'Signature Editorial',
+        pkgDuration: '2 hours',
+        pkgPrice: 18500,
+        selectedDate: formatDateISO(defaultDate),
+        selectedTime: null
+      };
+
+      function formatDateISO(date) {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        const d = String(date.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function formatDisplayDate(isoStr) {
+        if (!isoStr) return 'Select a date';
+        const [y, m, d] = isoStr.split('-').map(Number);
+        const dt = new Date(y, m - 1, d);
+        return dt.toLocaleDateString('en-IN', {
+          weekday: 'short',
+          month: 'short',
+          day: 'numeric',
+          year: 'numeric'
+        });
+      }
+
+      async function fetchBookedSlotsFromSupabase(dateIso) {
+        try {
+          const { data, error } = await supabaseClient.rpc('get_booked_slots', { p_date: dateIso });
+          if (error) return [];
+          return (data || []).map(row => row.appointment_time);
+        } catch (err) {
+          return [];
+        }
+      }
+
+      const sessionOptions = document.querySelectorAll('.session-option');
+      function selectPackage(pkgId) {
+        sessionOptions.forEach(opt => {
+          if (opt.dataset.id === pkgId) {
+            opt.classList.add('selected');
+            state.pkgId = opt.dataset.id;
+            state.pkgName = opt.dataset.name;
+            state.pkgDuration = opt.dataset.duration;
+            state.pkgPrice = Number(opt.dataset.price);
+          } else {
+            opt.classList.remove('selected');
+          }
+        });
+        updateSummary();
+      }
+
+      sessionOptions.forEach(opt => {
+        opt.addEventListener('click', () => selectPackage(opt.dataset.id));
+      });
+
+      document.querySelectorAll('.select-pkg-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectPackage(btn.dataset.pkg);
+          document.getElementById('booking').scrollIntoView({ behavior: 'smooth' });
+          showToast('Package selected — choose your date & time.');
+        });
+      });
+
+      const calendarDaysEl = document.getElementById('calendarDays');
+      const calendarMonthYearEl = document.getElementById('calendarMonthYear');
+
+      function renderCalendar(year, month) {
+        calendarDaysEl.innerHTML = '';
+        const firstDay = new Date(year, month, 1);
+        const lastDay = new Date(year, month + 1, 0);
+        const startWeekday = firstDay.getDay();
+        const totalDays = lastDay.getDate();
+
+        calendarMonthYearEl.textContent = firstDay.toLocaleDateString('en-US', {
+          month: 'long',
+          year: 'numeric'
+        });
+
+        for (let i = 0; i < startWeekday; i++) {
+          const empty = document.createElement('div');
+          empty.className = 'cal-day empty';
+          calendarDaysEl.appendChild(empty);
+        }
+
+        for (let day = 1; day <= totalDays; day++) {
+          const cellDate = new Date(year, month, day);
+          const iso = formatDateISO(cellDate);
+          const cell = document.createElement('div');
+          cell.className = 'cal-day';
+          cell.textContent = day;
+
+          const isPast = cellDate < today;
+          const isMonday = cellDate.getDay() === 1;
+
+          if (isPast || isMonday) {
+            cell.classList.add('disabled');
+            if (isMonday && !isPast) cell.title = 'Studio closed on Mondays';
+          } else {
+            if (iso === formatDateISO(today)) cell.classList.add('today');
+            if (iso === state.selectedDate) cell.classList.add('selected');
+
+            cell.addEventListener('click', () => {
+              state.selectedDate = iso;
+              state.selectedTime = null;
+              renderCalendar(viewYear, viewMonth);
+              renderTimeSlots();
+              updateSummary();
+            });
+          }
+
+          calendarDaysEl.appendChild(cell);
+        }
+      }
+
+      document.getElementById('prevMonth').addEventListener('click', () => {
+        viewMonth--;
+        if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+        renderCalendar(viewYear, viewMonth);
+      });
+
+      document.getElementById('nextMonth').addEventListener('click', () => {
+        viewMonth++;
+        if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+        renderCalendar(viewYear, viewMonth);
+      });
+
+      const timeSlotsGrid = document.getElementById('timeSlotsGrid');
+      const slotsStatusEl = document.getElementById('slotsStatus');
+
+      async function renderTimeSlots() {
+        if (!state.selectedDate) return;
+
+        slotsStatusEl.textContent = 'Checking live studio availability...';
+        const remoteBooked = await fetchBookedSlotsFromSupabase(state.selectedDate);
+        const localBooked = myBookings
+          .filter(b => b.date === state.selectedDate)
+          .map(b => b.time);
+        const bookedSlots = [...new Set([...remoteBooked, ...localBooked])];
+
+        slotsStatusEl.textContent = `${STANDARD_SLOTS.length - bookedSlots.length} slots available for ${formatDisplayDate(state.selectedDate)}`;
+        timeSlotsGrid.innerHTML = '';
+
+        STANDARD_SLOTS.forEach(slot => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'time-slot';
+          btn.textContent = slot;
+
+          if (bookedSlots.includes(slot)) {
+            btn.classList.add('booked');
+            btn.disabled = true;
+            btn.title = 'Already reserved';
+            if (state.selectedTime === slot) {
+              state.selectedTime = null;
+              updateSummary();
+            }
+          } else {
+            if (state.selectedTime === slot) btn.classList.add('selected');
+            btn.addEventListener('click', () => {
+              state.selectedTime = slot;
+              document.querySelectorAll('.time-slot').forEach(el => el.classList.remove('selected'));
+              btn.classList.add('selected');
+              updateSummary();
+            });
+          }
+
+          timeSlotsGrid.appendChild(btn);
+        });
+      }
+
+      function updateSummary() {
+        document.getElementById('summaryPackage').textContent = state.pkgName;
+        document.getElementById('summaryDuration').textContent = state.pkgDuration;
+        document.getElementById('summaryDate').textContent = formatDisplayDate(state.selectedDate);
+        document.getElementById('summaryTime').textContent = state.selectedTime || 'Select a time';
+        document.getElementById('summaryPrice').textContent = formatINR(state.pkgPrice);
+      }
+
+      const bookingForm = document.getElementById('bookingForm');
+      const submitBookingBtn = document.getElementById('submitBookingBtn');
+      const confirmationModal = document.getElementById('confirmationModal');
+      const confirmMessage = document.getElementById('confirmMessage');
+
+      bookingForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        if (!state.selectedDate) return showToast('Please select a session date.');
+        if (!state.selectedTime) return showToast('Please select an available time slot.');
+
+        const referenceId = 'BK-' + Date.now().toString().slice(-6);
+        const clientName = document.getElementById('clientName').value.trim();
+        const clientEmail = document.getElementById('clientEmail').value.trim();
+        const clientPhone = document.getElementById('clientPhone').value.trim();
+        const clientNotes = document.getElementById('clientNotes').value.trim();
+
+        submitBookingBtn.disabled = true;
+        submitBookingBtn.textContent = 'Saving Booking...';
+
+        try {
+          const { error } = await supabaseClient
+            .from('appointments')
+            .insert([{
+              reference_id: referenceId,
+              package_id: state.pkgId,
+              package_name: state.pkgName,
+              duration: state.pkgDuration,
+              price_inr: state.pkgPrice,
+              appointment_date: state.selectedDate,
+              appointment_time: state.selectedTime,
+              client_name: clientName,
+              client_email: clientEmail,
+              client_phone: clientPhone,
+              notes: clientNotes || null,
+              status: 'confirmed'
+            }]);
+
+          if (error) {
+            if (error.code === '23505') {
+              showToast('That time slot was just booked by someone else. Please pick another.');
+              state.selectedTime = null;
+              await renderTimeSlots();
+              updateSummary();
+              return;
+            }
+            throw error;
+          }
+
+          myBookings.push({
+            id: referenceId,
+            pkgName: state.pkgName,
+            price: state.pkgPrice,
+            date: state.selectedDate,
+            time: state.selectedTime,
+            name: clientName,
+            email: clientEmail
+          });
+          localStorage.setItem(LOCAL_HISTORY_KEY, JSON.stringify(myBookings));
+
+          confirmMessage.innerHTML = `
+            Thank you, <strong>${escapeHtml(clientName)}</strong>.<br>
+            Your <strong>${escapeHtml(state.pkgName)}</strong> (${formatINR(state.pkgPrice)}) session is reserved for
+            <strong>${formatDisplayDate(state.selectedDate)}</strong> at <strong>${escapeHtml(state.selectedTime)}</strong>.<br>
+            Reference ID: <strong>${referenceId}</strong>
+          `;
+
+          confirmationModal.classList.add('active');
+          bookingForm.reset();
+          state.selectedTime = null;
+          await renderTimeSlots();
+          updateSummary();
+          renderBookingsList();
+        } catch (err) {
+          console.error('Supabase booking error:', err);
+          showToast('Booking failed: ' + (err.message || 'Please check Supabase configuration.'));
+        } finally {
+          submitBookingBtn.disabled = false;
+          submitBookingBtn.textContent = 'Confirm Appointment';
+        }
+      });
+
+      document.getElementById('closeConfirmModal').addEventListener('click', () => {
+        confirmationModal.classList.remove('active');
+      });
+      document.getElementById('doneConfirmBtn').addEventListener('click', () => {
+        confirmationModal.classList.remove('active');
+      });
+
+      const myBookingsContainer = document.getElementById('myBookingsContainer');
+      const bookingsListEl = document.getElementById('bookingsList');
+
+      function renderBookingsList() {
+        if (myBookings.length === 0) {
+          myBookingsContainer.style.display = 'none';
+          return;
+        }
+
+        myBookingsContainer.style.display = 'block';
+        bookingsListEl.innerHTML = '';
+
+        myBookings.forEach(bk => {
+          const card = document.createElement('div');
+          card.className = 'booking-ticket';
+          card.innerHTML = `
+            <div>
+              <h5>${escapeHtml(bk.pkgName)} · ${formatINR(bk.price)}</h5>
+              <p><strong>${formatDisplayDate(bk.date)}</strong> · ${escapeHtml(bk.time)}</p>
+              <p>${escapeHtml(bk.name)} (${escapeHtml(bk.id)})</p>
+            </div>
+            <button class="cancel-booking-btn" data-id="${escapeHtml(bk.id)}" data-email="${escapeHtml(bk.email || '')}">Cancel</button>
+          `;
+          bookingsListEl.appendChild(card);
+        });
+
+        document.querySelectorAll('.cancel-booking-btn').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const refId = btn.dataset.id;
+            const email = btn.dataset.email;
+            btn.disabled = true;
+            btn.textContent = '...';
+
+            try {
+              if (email) {
+                await supabaseClient.rpc('cancel_appointment', {
+                  p_reference_id: refId,
+                  p_email: email
+                });
+              }
+              myBookings = myBookings.filter(b => b.id !== refId);
+              localStorage.setItem(LOCAL_HISTORY_KEY, JSON.stringify(myBookings));
+              renderBookingsList();
+              await renderTimeSlots();
+              showToast('Appointment cancelled and slot released.');
+            } catch (err) {
+              showToast('Could not cancel appointment.');
+              btn.disabled = false;
+              btn.textContent = 'Cancel';
+            }
+          });
+        });
+      }
+
+      // --------------------------------------------------
+      // 3. Admin Panel (Single-Slot Setup + Login + Bookings Manager)
+      // --------------------------------------------------
+      const adminModal = document.getElementById('adminModal');
+      const openAdminModalBtn = document.getElementById('openAdminModalBtn');
+      const closeAdminModalBtn = document.getElementById('closeAdminModal');
+      const adminAuthView = document.getElementById('adminAuthView');
+      const adminDashboardView = document.getElementById('adminDashboardView');
+
+      const adminAuthTabs = document.getElementById('adminAuthTabs');
+      const adminSignupTabBtn = document.getElementById('adminSignupTabBtn');
+      const adminLoginForm = document.getElementById('adminLoginForm');
+      const adminSignupForm = document.getElementById('adminSignupForm');
+      const adminSlotNotice = document.getElementById('adminSlotNotice');
+
+      const adminBookingsTableBody = document.getElementById('adminBookingsTableBody');
+      const adminSearchInput = document.getElementById('adminSearchInput');
+      const adminStatusFilter = document.getElementById('adminStatusFilter');
+      let allAdminBookings = [];
+
+      function switchAuthTab(tabName) {
+        document.querySelectorAll('.admin-tab-btn').forEach(b => {
+          b.classList.toggle('active', b.dataset.tab === tabName);
+        });
+        adminLoginForm.style.display = tabName === 'login' ? 'block' : 'none';
+        adminSignupForm.style.display = tabName === 'signup' ? 'block' : 'none';
+      }
+
+      document.querySelectorAll('.admin-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchAuthTab(btn.dataset.tab));
+      });
+
+      async function checkAdminRegistered() {
+        const { data, error } = await supabaseClient.rpc('is_admin_registered');
+        if (error) throw error;
+        return Boolean(data);
+      }
+
+      async function checkCurrentUserIsAdmin() {
+        const { data, error } = await supabaseClient.rpc('is_current_user_admin');
+        if (error) return false;
+        return Boolean(data);
+      }
+
+      async function refreshAdminModalState() {
+        const { data: { session } } = await supabaseClient.auth.getSession();
+
+        if (session) {
+          let isAdmin = await checkCurrentUserIsAdmin();
+
+          // If user just confirmed email & logged in while slot was still unclaimed, claim it now
+          if (!isAdmin) {
+            const registered = await checkAdminRegistered();
+            if (!registered) {
+              const { error: claimErr } = await supabaseClient.rpc('claim_admin_slot');
+              if (!claimErr) isAdmin = true;
+            }
+          }
+
+          if (isAdmin) {
+            adminAuthView.style.display = 'none';
+            adminDashboardView.style.display = 'block';
+            document.getElementById('adminUserLabel').textContent = `Signed in as ${session.user.email}`;
+            await loadAdminBookings();
+            return;
+          } else {
+            await supabaseClient.auth.signOut();
+            showToast('Access denied: This account is not the studio admin.');
+          }
+        }
+
+        // Not logged in -> show Login or 1-Time Single-Slot Sign Up
+        adminDashboardView.style.display = 'none';
+        adminAuthView.style.display = 'block';
+
+        try {
+          const isRegistered = await checkAdminRegistered();
+          if (isRegistered) {
+            // Permanently hide sign-up tab & form once the single admin slot is claimed
+            adminSignupTabBtn.style.display = 'none';
+            adminSignupForm.style.display = 'none';
+            switchAuthTab('login');
+            adminSlotNotice.className = 'slot-notice locked';
+            adminSlotNotice.textContent = 'Admin account already claimed (1/1 slot used). New admin registrations are closed.';
+          } else {
+            adminSignupTabBtn.style.display = 'block';
+            adminSlotNotice.className = 'slot-notice';
+            adminSlotNotice.textContent = '1 Admin Setup Slot Available: Create your studio admin account now. After this, registration locks permanently.';
+            switchAuthTab('signup');
+          }
+        } catch (err) {
+          adminSlotNotice.className = 'slot-notice locked';
+          adminSlotNotice.textContent = 'Run the admin SQL setup in Supabase first to enable the Admin Portal.';
+          adminSignupTabBtn.style.display = 'none';
+          switchAuthTab('login');
+        }
+      }
+
+      openAdminModalBtn.addEventListener('click', async () => {
+        adminModal.classList.add('active');
+        await refreshAdminModalState();
+      });
+
+      closeAdminModalBtn.addEventListener('click', () => {
+        adminModal.classList.remove('active');
+      });
+
+      adminModal.addEventListener('click', (e) => {
+        if (e.target === adminModal) adminModal.classList.remove('active');
+      });
+
+      // Single-Slot Admin Sign Up
+      adminSignupForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const email = document.getElementById('adminSignupEmail').value.trim();
+        const password = document.getElementById('adminSignupPassword').value;
+        const confirm = document.getElementById('adminSignupConfirm').value;
+        const btn = document.getElementById('adminSignupSubmitBtn');
+
+        if (password !== confirm) {
+          return showToast('Passwords do not match.');
+        }
+
+        btn.disabled = true;
+        btn.textContent = 'Creating Admin...';
+
+        try {
+          const alreadyRegistered = await checkAdminRegistered();
+          if (alreadyRegistered) {
+            showToast('Admin slot is already taken. Please sign in.');
+            await refreshAdminModalState();
+            return;
+          }
+
+          const { data, error } = await supabaseClient.auth.signUp({ email, password });
+          if (error) throw error;
+
+          if (data.session) {
+            const { error: claimErr } = await supabaseClient.rpc('claim_admin_slot');
+            if (claimErr) throw claimErr;
+            adminSignupForm.reset();
+            showToast('Admin account created! Registration is now locked.');
+            await refreshAdminModalState();
+          } else {
+            // Email confirmation enabled in Supabase Auth
+            adminSignupForm.reset();
+            switchAuthTab('login');
+            showToast('Confirmation email sent! Verify your email, then log in to claim your admin slot.');
+          }
+        } catch (err) {
+          console.error('Admin signup error:', err);
+          showToast(err.message || 'Could not create admin account.');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Claim Admin Account';
+        }
+      });
+
+      // Admin Login
+      adminLoginForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const email = document.getElementById('adminLoginEmail').value.trim();
+        const password = document.getElementById('adminLoginPassword').value;
+        const btn = document.getElementById('adminLoginSubmitBtn');
+
+        btn.disabled = true;
+        btn.textContent = 'Signing In...';
+
+        try {
+          const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+
+          adminLoginForm.reset();
+          await refreshAdminModalState();
+        } catch (err) {
+          showToast(err.message || 'Invalid admin credentials.');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Sign In to Dashboard';
+        }
+      });
+
+      // Admin Logout
+      document.getElementById('adminLogoutBtn').addEventListener('click', async () => {
+        await supabaseClient.auth.signOut();
+        showToast('Signed out of Admin Portal.');
+        await refreshAdminModalState();
+      });
+
+      // Load All Bookings for Admin
+      async function loadAdminBookings() {
+        adminBookingsTableBody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:2rem;">Loading bookings from Supabase...</td></tr>';
+
+        const { data, error } = await supabaseClient
+          .from('appointments')
+          .select('*')
+          .order('appointment_date', { ascending: true })
+          .order('created_at', { ascending: false });
+
+        if (error) {
+          adminBookingsTableBody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--error); padding:2rem;">Error loading bookings: ${escapeHtml(error.message)}</td></tr>`;
+          return;
+        }
+
+        allAdminBookings = data || [];
+        updateAdminStats();
+        renderAdminBookingsTable();
+      }
+
+      function updateAdminStats() {
+        const total = allAdminBookings.length;
+        const confirmed = allAdminBookings.filter(b => b.status === 'confirmed').length;
+        const completed = allAdminBookings.filter(b => b.status === 'completed').length;
+        const revenue = allAdminBookings
+          .filter(b => b.status !== 'cancelled')
+          .reduce((sum, b) => sum + Number(b.price_inr || 0), 0);
+
+        document.getElementById('statTotal').textContent = total;
+        document.getElementById('statConfirmed').textContent = confirmed;
+        document.getElementById('statCompleted').textContent = completed;
+        document.getElementById('statRevenue').textContent = formatINR(revenue);
+      }
+
+      function renderAdminBookingsTable() {
+        const q = adminSearchInput.value.trim().toLowerCase();
+        const statusFilter = adminStatusFilter.value;
+
+        const filtered = allAdminBookings.filter(b => {
+          const matchesStatus = statusFilter === 'all' || b.status === statusFilter;
+          const haystack = `${b.reference_id} ${b.client_name} ${b.client_email} ${b.client_phone} ${b.package_name}`.toLowerCase();
+          return matchesStatus && (!q || haystack.includes(q));
+        });
+
+        if (filtered.length === 0) {
+          adminBookingsTableBody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:2rem; color:var(--text-muted);">No matching bookings found.</td></tr>';
+          return;
+        }
+
+        adminBookingsTableBody.innerHTML = '';
+        filtered.forEach(b => {
+          const createdDate = b.created_at ? new Date(b.created_at).toLocaleDateString('en-IN') : '';
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>
+              <strong>${escapeHtml(b.reference_id)}</strong><br>
+              <span style="font-size:0.75rem; color:var(--text-muted);">${escapeHtml(createdDate)}</span>
+            </td>
+            <td>
+              <strong>${formatDisplayDate(b.appointment_date)}</strong><br>
+              <span style="color:var(--text-muted);">${escapeHtml(b.appointment_time)}</span>
+            </td>
+            <td>
+              <strong>${escapeHtml(b.client_name)}</strong><br>
+              <span>${escapeHtml(b.client_email)}</span><br>
+              <span style="color:var(--text-muted);">${escapeHtml(b.client_phone)}</span>
+            </td>
+            <td>
+              <strong>${escapeHtml(b.package_name)}</strong><br>
+              <span>${escapeHtml(b.duration)} · ${formatINR(b.price_inr)}</span>
+            </td>
+            <td style="max-width:190px; color:var(--text-muted);">
+              ${escapeHtml(b.notes || '—')}
+            </td>
+            <td>
+              <span class="status-pill status-${escapeHtml(b.status)}">${escapeHtml(b.status)}</span>
+            </td>
+            <td>
+              <div class="table-actions">
+                <select class="admin-status-select" data-id="${escapeHtml(b.id)}">
+                  <option value="confirmed" ${b.status === 'confirmed' ? 'selected' : ''}>Confirmed</option>
+                  <option value="completed" ${b.status === 'completed' ? 'selected' : ''}>Completed</option>
+                  <option value="cancelled" ${b.status === 'cancelled' ? 'selected' : ''}>Cancelled</option>
+                </select>
+                <button type="button" class="table-del-btn" data-id="${escapeHtml(b.id)}">Delete</button>
+              </div>
+            </td>
+          `;
+          adminBookingsTableBody.appendChild(tr);
+        });
+
+        // Status change listeners
+        document.querySelectorAll('.admin-status-select').forEach(sel => {
+          sel.addEventListener('change', async () => {
+            const id = sel.dataset.id;
+            const newStatus = sel.value;
+            const { error } = await supabaseClient
+              .from('appointments')
+              .update({ status: newStatus })
+              .eq('id', id);
+
+            if (error) {
+              showToast('Failed to update status: ' + error.message);
+              await loadAdminBookings();
+              return;
+            }
+            showToast(`Booking status updated to ${newStatus}.`);
+            await loadAdminBookings();
+            await renderTimeSlots();
+          });
+        });
+
+        // Delete listeners
+        document.querySelectorAll('.table-del-btn').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            if (!confirm('Permanently delete this booking record?')) return;
+            const id = btn.dataset.id;
+            const { error } = await supabaseClient
+              .from('appointments')
+              .delete()
+              .eq('id', id);
+
+            if (error) {
+              showToast('Failed to delete booking: ' + error.message);
+              return;
+            }
+            showToast('Booking deleted.');
+            await loadAdminBookings();
+            await renderTimeSlots();
+          });
+        });
+      }
+
+      document.getElementById('adminRefreshBtn').addEventListener('click', loadAdminBookings);
+      adminSearchInput.addEventListener('input', renderAdminBookingsTable);
+      adminStatusFilter.addEventListener('change', renderAdminBookingsTable);
+
+      // Initialize Public Booking UI
+      renderCalendar(viewYear, viewMonth);
+      renderTimeSlots();
+      updateSummary();
+      renderBookingsList();
+    });
+  </script>
+</body>
+</html>
